@@ -399,6 +399,48 @@ footer a:hover{color:var(--neon)}
 }
 </style>
 
+<!--TYPO-->
+<style id="typo-fix">
+/* Общая типографика гайдов B2. Заголовки без переносов и с ровными строками. */
+h1,h2,h3,h4,.typo-head{-webkit-hyphens:manual;hyphens:manual;text-wrap:balance;overflow-wrap:normal;word-break:normal}
+/* Текст: переносы только в длинных словах, без одиночного слова в последней строке. */
+p,li,dd,dt,blockquote,figcaption,td,th,label,small,.typo-text{text-wrap:pretty;hyphenate-limit-chars:10 4 4;-webkit-hyphenate-limit-before:4;-webkit-hyphenate-limit-after:4}
+/* Немецкий текст и короткие подписи, кнопки и плашки не переносятся по слогам. */
+[lang^="de"],button,.btn,.typo-short{-webkit-hyphens:manual;hyphens:manual}
+</style>
+<script id="typo-fix-js">
+(function(){
+  var CY=/[А-Яа-яЁё]/, LAT=/[A-Za-zÄÖÜäöüß]{2}/;
+  var SHORT='в|во|и|к|ко|с|со|а|о|об|у|я|не|ни|на|по|за|из|от|до|но|для|при|без|над|под|про|что|как|это|или|то|ее|её|их|мы|вы|он|она|они|мой|наш';
+  var reShort=new RegExp('(^|[\\s(“])('+SHORT+')\\s+(?=\\S)','gi');
+  var reTail=new RegExp('(^|[\\s(“])('+SHORT+')\\s+$','i');
+  var reNum=/(\d)\s+(?=[А-Яа-яЁё€%№])/g, rePart=/\s+(же|ли|бы)(?=[\s.,!?:;)]|$)/gi;
+  var skip=/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|CODE|PRE|SVG|NOSCRIPT)$/;
+  function fixText(root){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      for(var p=n.parentNode;p&&p!==root.parentNode;p=p.parentNode){ if(p.nodeType===1&&(skip.test(p.nodeName.toUpperCase())||p.isContentEditable)) return NodeFilter.FILTER_REJECT; }
+      return CY.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+    var n; while((n=w.nextNode())){ var v=n.nodeValue, o=v;
+      for(var i=0;i<3;i++) v=v.replace(reShort,function(m,a,b){return a+b+' ';});
+      v=v.replace(reNum,'$1 ').replace(rePart,' $1');
+      v=v.replace(reTail,function(m,a,b){return a+b+' ';});
+      if(v!==o) n.nodeValue=v; }
+  }
+  function markLang(){
+    var els=document.body.querySelectorAll('b,strong,em,i,span,mark,q,cite');
+    for(var k=0;k<els.length;k++){ var el=els[k]; if(el.closest('[lang]')!==document.documentElement&&el.closest('[lang]')) continue;
+      var t=el.textContent; if(t.length<2||t.length>400||CY.test(t)||!LAT.test(t)) continue; el.setAttribute('lang','de'); }
+  }
+  function markHeads(){
+    var els=document.body.querySelectorAll('div,span,p,strong,b,a');
+    for(var k=0;k<els.length;k++){ var el=els[k]; if(!el.firstChild||el.children.length>3) continue;
+      var fs=parseFloat(getComputedStyle(el).fontSize); if(fs>=24) el.classList.add('typo-head'); }
+  }
+  function run(){ try{ fixText(document.body); markLang(); markHeads(); }catch(e){} }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run); else run();
+})();
+</script>
+<!--/TYPO-->
 </head>
 <body>
 
